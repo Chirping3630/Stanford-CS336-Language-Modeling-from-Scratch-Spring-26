@@ -1,0 +1,25 @@
+# Course material clones / downloads, not my work
+lectures/
+youtube/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Editor / agent local config
+.vscode/
+.claude/
+
+# Data and artifacts
+data/
+*.pt
+*.bin
