@@ -24,6 +24,20 @@ Problem (unicode2): Unicode Encodings (3 points)
 
      Explanation: The bytes cannot start with 1111110.
 
+## 2.5 Experimenting with BPE Tokenizer Training
+
+Problem (train_bpe_tinystories):BPE Training on TinyStories (2 points)
+
+(a) 4 minutes and 25 seconds. 72356 KB. The longest tokens are ' accomplishment', ' disappointment' and ' responsibility'. They all make sense.
+
+(b) train_bpe takes 82 per cent of the time, taking 295.551 seconds out of 360.060 seconds. Match.group takes 41.9 seconds, and finditer 15.7 seconds, max 4.0 seconds.
+
+Problem (train_bpe_expts_owt):BPE Training on OpenWebText (2 points)
+
+(a) 6 minutes and 18 seconds. 20795356 KB. The longest tokens are ["b'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ'", "b'----------------------------------------------------------------'"]. b'----------------------------------------------------------------' is a separator line common in web pages, and makes sense. b'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ' is corrupted text, and a tokenizer learning a token for it shows that OpenWebText isn't clean.
+
+(b) In Tinystories, personal names like "Tilly" appear frequently in the vocabulary. In  OWT, there are relatively more demonyms like " Iranians" and toponyms like " Baltimore", and also corrupted bytes like b'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ'. Using TinyStories' tokenizer on web text makes fewer bytes per token, as the tokenizer would decompose many words into smaller tokens.
+
 # 3 Transformer Language Model Architecture
 
 ## 3.5 The Full Transformer LM
@@ -58,7 +72,6 @@ feed-forward:`115964116992`, 40%
 
 output embedding:`79047426048`, 27%
 
-
 GPT-2 medium:
 
 multi-head attention:`309237645312,`37%
@@ -66,7 +79,6 @@ multi-head attention:`309237645312,`37%
 feed-forward:`415538085888`, 50%
 
 output embedding:`105396568064`, 13%
-
 
 GPT-2 large:
 
@@ -87,3 +99,62 @@ The feed-forward share keeps increasing and takes most of FLOPs as the model gro
     total:`133577729638400`
 
 Total FLOP count becomes roughly 38 times the original one. multi-head attention takes nearly 3 quarters of total FLOPs.
+
+# 4 Training a Transformer LM
+
+## 4.2 The SGD Optimizer
+
+Problem (learning_rate_tuning):Tuning the learning rate (1 point)
+
+=======================1=========================
+32.5851936340332
+31.294818878173828
+30.41592788696289
+29.717557907104492
+29.126178741455078
+28.607484817504883
+28.142234802246094
+27.718372344970703
+27.327756881713867
+26.9646053314209
+=======================1e1=========================
+26.62459945678711
+17.03974723815918
+12.56097412109375
+9.827620506286621
+7.9603729248046875
+6.600060939788818
+5.5662760734558105
+4.7565412521362305
+4.107647895812988
+3.5782175064086914
+=======================1e2=========================
+3.1399176120758057
+3.1399173736572266
+0.5387246608734131
+0.012892893515527248
+1.616762226670825e-17
+1.8019818159268293e-19
+6.067906975798477e-21
+3.614693953661222e-22
+3.100918186203895e-23
+3.445464782814479e-24
+=======================1e3=========================
+4.6544420433656715e-25
+1.6802532808460918e-22
+2.9020623665051427e-20
+3.2282342610930978e-18
+2.614869323419442e-16
+1.650282083838668e-14
+8.472008359607097e-13
+3.645020396625398e-11
+1.3434768852960133e-09
+4.3140538252828264e-08
+
+When lr=1e1, the loss decays faster. When lr = 1e2 or 1e3, it diverges.
+
+## 4.3 AdamW
+
+Problem (adamw_accounting):Resource accounting for training with AdamW (2 points)
+
+(a)
